@@ -810,6 +810,8 @@ interface GlassIconRevealProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   tuning?: Partial<GlassTuning>
   /** Accessible name of the logo */
   label?: string
+  /** Called after the first glass frame or the logo fallback is ready */
+  onReady?: () => void
 }
 
 function GlassIconReveal({
@@ -831,6 +833,7 @@ function GlassIconReveal({
   time,
   tuning,
   label = "Logo",
+  onReady,
   className,
   style,
   onClick,
@@ -838,6 +841,7 @@ function GlassIconReveal({
 }: GlassIconRevealProps) {
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const engineRef = React.useRef<ReturnType<typeof startEngine> | null>(null)
+  const onReadyRef = React.useRef(onReady)
   const [fallback, setFallback] = React.useState(false)
 
   // Objects and arrays go through JSON so inline literals don't restart the memo every render.
@@ -852,15 +856,30 @@ function GlassIconReveal({
 
   const live = React.useRef({ settings, loop, speed, time })
   React.useEffect(() => {
+    onReadyRef.current = onReady
+  }, [onReady])
+
+  React.useEffect(() => {
     live.current = { settings, loop, speed, time }
   }, [settings, loop, speed, time])
 
   React.useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
-    const engine = startEngine(wrap, live)
+    let engine: ReturnType<typeof startEngine>
+    try {
+      engine = startEngine(wrap, live, setFallback, () => onReadyRef.current?.())
+    } catch (err) {
+      console.error(err)
+      queueMicrotask(() => {
+        setFallback(true)
+        onReadyRef.current?.()
+      })
+      return
+    }
     if (!engine) {
       setFallback(true)
+      onReadyRef.current?.()
       return
     }
     engineRef.current = engine
@@ -879,9 +898,22 @@ function GlassIconReveal({
     loadLogo(logo).then(
       (data) => {
         if (cancelled) return
-        engineRef.current?.setLogo(data)
+        try {
+          if (!engineRef.current) return
+          engineRef.current.setLogo(data)
+          setFallback(false)
+        } catch (err) {
+          console.error(err)
+          setFallback(true)
+          onReadyRef.current?.()
+        }
       },
-      (err) => console.error(err),
+      (err) => {
+        console.error(err)
+        if (cancelled) return
+        setFallback(true)
+        onReadyRef.current?.()
+      },
     )
     return () => {
       cancelled = true
@@ -933,6 +965,8 @@ function GlassIconReveal({
 function startEngine(
   wrap: HTMLDivElement,
   live: React.RefObject<{ settings: Settings; loop: boolean; speed: number; time?: number }>,
+  setFallback: (fallback: boolean) => void,
+  onReady: () => void,
 ) {
   const canvas = document.createElement("canvas")
   canvas.setAttribute("aria-hidden", "true")
@@ -950,7 +984,7 @@ function startEngine(
     return null
   }
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
   let logo: LogoData | null = null
   let time = reduceMotion ? 1.4 : 0 // a still frame with the glass on
   let playing = !reduceMotion
@@ -959,6 +993,7 @@ function startEngine(
   let dirty = true
   let visible = false
   let lost = false
+  let firstFrame = true
   let raf = 0
   let last = 0
 
@@ -1009,6 +1044,11 @@ function startEngine(
       const tile = Math.min(P.tileSize, Math.min(cw, ch) / 1.75)
       renderer.render(frameAt(Math.min(time, end), P, outro), w, h, tile * dpr)
       dirty = false
+      if (firstFrame) {
+        firstFrame = false
+        setFallback(false)
+        onReady()
+      }
     }
     if (visible && playing && logo && !lost) raf = requestAnimationFrame(tick)
   }
@@ -1019,32 +1059,65 @@ function startEngine(
     raf = requestAnimationFrame(tick)
   }
 
-  const io = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    if (visible) kick()
-    else if (raf) {
-      cancelAnimationFrame(raf)
-      raf = 0
+  let io: IntersectionObserver | null = null
+  try {
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting
+        if (visible) kick()
+        else if (raf) {
+          cancelAnimationFrame(raf)
+          raf = 0
+        }
+      })
+      io.observe(wrap)
+    } else {
+      visible = true
     }
-  })
-  io.observe(wrap)
-  const ro = new ResizeObserver(() => {
+  } catch (err) {
+    console.error(err)
+    io?.disconnect()
+    io = null
+    visible = true
+  }
+
+  const resize = () => {
     dirty = true
     kick()
-  })
-  ro.observe(wrap)
+  }
+  let ro: ResizeObserver | null = null
+  try {
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(resize)
+      ro.observe(wrap)
+    } else {
+      window.addEventListener("resize", resize)
+    }
+  } catch (err) {
+    console.error(err)
+    ro?.disconnect()
+    ro = null
+    window.addEventListener("resize", resize)
+  }
 
   const onLost = (e: Event) => {
     e.preventDefault()
     lost = true
+    setFallback(true)
   }
   const onRestored = () => {
     lost = false
     try {
       renderer = createRenderer(canvas)
-      if (renderer && logo) renderer.setLogo(logo)
+      if (renderer && logo) {
+        renderer.setLogo(logo)
+        firstFrame = true
+      } else {
+        setFallback(true)
+      }
     } catch (err) {
       console.error(err)
+      setFallback(true)
     }
     dirty = true
     kick()
@@ -1079,8 +1152,9 @@ function startEngine(
     },
     dispose() {
       if (raf) cancelAnimationFrame(raf)
-      io.disconnect()
-      ro.disconnect()
+      io?.disconnect()
+      ro?.disconnect()
+      if (!ro) window.removeEventListener("resize", resize)
       canvas.removeEventListener("webglcontextlost", onLost)
       canvas.removeEventListener("webglcontextrestored", onRestored)
       renderer?.dispose()

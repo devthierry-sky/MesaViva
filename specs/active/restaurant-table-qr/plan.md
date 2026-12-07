@@ -16,8 +16,8 @@ Add a restaurant-owned table registry and shared table sessions with RLS for res
 ## Tasks
 - [x] Add the table registry, RLS policies, order table references and label snapshots; apply the table QR migration to the connected Supabase project.
 - [ ] Add shared comanda sessions, QR session event IDs and aggregate views; extend the validated public order function.
-- [ ] Add owner actions to create and deactivate table QR registrations with role checks and route revalidation.
-- [ ] Add a table QR manager with unique menu links and PNG/print output, and show the real active count on the dashboard top bar.
+- [x] Add owner actions to create and deactivate table QR registrations with role checks and route revalidation.
+- [x] Add a table QR manager with unique menu links and PNG/print output, and show the real active count on the dashboard top bar.
 - [ ] Resolve table context on the public menu, aggregate table orders into a public-safe comanda summary, and retain it through customer checkout.
 - [ ] Display the saved table label on recent and full order views and in the WhatsApp handoff message.
 - [ ] Add staff controls to confirm an offline comanda payment, then allow the customer to save a rating for that paid session.

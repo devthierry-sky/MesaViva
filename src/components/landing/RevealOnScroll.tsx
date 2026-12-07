@@ -25,5 +25,5 @@ export function RevealOnScroll({ children, delay = 0, className = "" }: {
     return () => observer.disconnect();
   }, []);
 
-  return <div ref={ref} className={className} style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}>{children}</div>;
+  return <div ref={ref} className={`reveal-on-scroll ${className}`} style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}>{children}</div>;
 }

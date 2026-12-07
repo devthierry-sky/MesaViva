@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
@@ -13,7 +12,6 @@ import {
 } from "lucide-react";
 import { Marquee } from "@/src/components/landing/Marquee";
 import { RevealOnScroll } from "@/src/components/landing/RevealOnScroll";
-import { ContainerScroll } from "@/src/components/landing/ContainerScroll";
 import { LogoIntro } from "@/src/components/landing/LogoIntro";
 import { ParallaxBackground } from "@/src/components/landing/ParallaxBackground";
 import { SpotlightCard, SpotlightGrid } from "@/src/components/landing/SpotlightCard";
@@ -91,20 +89,20 @@ export default function Home() {
 
         <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-white/90 backdrop-blur sm:text-xs"><span className="size-2 rounded-full bg-[#6F9F72]" /> Cardápio para restaurantes</p>
-            <h1 className="mt-7 font-serif text-[2.65rem] font-medium leading-[1.03] tracking-[-.045em] sm:text-6xl lg:text-[4.4rem]">Seu cliente não precisa imaginar o prato<span className="text-[#6F9F72]">. Ele pode vê-lo em 3D.</span></h1>
-            <p className="mt-6 max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">Apresente os pratos do seu restaurante em uma página própria. O cliente consulta o cardápio no celular, explora os modelos disponíveis e, quando o aparelho permite, vê o prato na mesa com realidade aumentada.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <RevealOnScroll><p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[.18em] text-white/90 backdrop-blur sm:text-xs"><span className="size-2 rounded-full bg-[#6F9F72]" /> Cardápio para restaurantes</p></RevealOnScroll>
+            <RevealOnScroll delay={120}><h1 className="mt-7 font-serif text-[2.65rem] font-medium leading-[1.03] tracking-[-.045em] sm:text-6xl lg:text-[4.4rem]">Seu cliente não precisa imaginar o prato<span className="text-[#6F9F72]">. Ele pode vê-lo em 3D.</span></h1></RevealOnScroll>
+            <RevealOnScroll delay={240}><p className="mt-6 max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">Apresente os pratos do seu restaurante em uma página própria. O cliente consulta o cardápio no celular, explora os modelos disponíveis e, quando o aparelho permite, vê o prato na mesa com realidade aumentada.</p></RevealOnScroll>
+            <RevealOnScroll delay={360}><div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="#planos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#6F9F72] px-5 text-sm font-bold text-[#182B20] shadow-[0_10px_36px_rgba(111,159,114,.24)] transition hover:bg-[#8ABA8B]">Conhecer os planos <ArrowRight size={16} /></Link>
               <Link href="/menu/demo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15">Ver demonstração <ArrowRight size={16} /></Link>
-            </div>
+            </div></RevealOnScroll>
           </div>
-          <div className="hidden min-h-[350px] items-end justify-end lg:flex">
+          <RevealOnScroll delay={240} className="hidden min-h-[350px] items-end justify-end lg:flex">
             <div className="max-w-[330px] border-l border-white/35 pl-5 text-left">
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#A6C6A1]">Uma página de cada restaurante</p>
               <p className="mt-3 font-serif text-2xl leading-tight text-white">O cardápio continua com a identidade e o jeito da sua casa.</p>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
 
         <a href="#beneficios" className="absolute bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 text-[10px] font-semibold uppercase tracking-[.16em] text-white/55 transition hover:text-white/90"><ArrowDown size={15} /> Role para explorar</a>
@@ -118,7 +116,7 @@ export default function Home() {
             <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#315F42]">Por que inovar</p><h2 className="mt-4 max-w-lg font-serif text-3xl font-medium leading-tight tracking-[-.04em] sm:text-4xl">Um cardápio que mostra mais do que uma foto</h2></div>
           </div></RevealOnScroll>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {benefits.map(({ icon: Icon, number, title, text }, index) => <RevealOnScroll key={number} delay={index * 100} className="h-full"><article className="group h-full border-t-2 border-[#315F42] bg-white p-6 transition-colors hover:bg-[#FCFBF7] sm:p-7"><div className="flex items-center justify-between"><span className="flex size-11 items-center justify-center rounded-md bg-[#EAF1E8] text-[#315F42] transition group-hover:bg-[#315F42] group-hover:text-white"><Icon size={19} /></span><span className="font-mono text-xs text-[#A2A69F]">{number}</span></div><h3 className="mt-7 text-lg font-semibold tracking-tight">{title}</h3><p className="mt-3 text-sm leading-6 text-[#687168]">{text}</p></article></RevealOnScroll>)}
+            {benefits.map(({ icon: Icon, number, title, text }, index) => <RevealOnScroll key={number} delay={index * 120} className="h-full"><article className="group h-full border-t-2 border-[#315F42] bg-white p-6 transition-colors hover:bg-[#FCFBF7] sm:p-7"><div className="flex items-center justify-between"><span className="flex size-11 items-center justify-center rounded-md bg-[#EAF1E8] text-[#315F42] transition group-hover:bg-[#315F42] group-hover:text-white"><Icon size={19} /></span><span className="font-mono text-xs text-[#A2A69F]">{number}</span></div><h3 className="mt-7 text-lg font-semibold tracking-tight">{title}</h3><p className="mt-3 text-sm leading-6 text-[#687168]">{text}</p></article></RevealOnScroll>)}
           </div>
         </div>
       </section>
@@ -134,7 +132,7 @@ export default function Home() {
           </RevealOnScroll>
           <ol className="mt-7 grid gap-3 md:grid-cols-3">
             {steps.map(({ number, title, text, icon: Icon }, index) => <li key={number}>
-              <RevealOnScroll delay={index * 140} className="h-full">
+              <RevealOnScroll delay={index * 120} className="h-full">
                 <article className="group relative h-full min-h-[255px] overflow-hidden rounded-lg border border-white/10 bg-white/[.045] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#A6C6A1]/40 hover:bg-white/[.075] sm:p-7">
                   <div aria-hidden="true" className="absolute -right-8 -top-8 size-36 rounded-full border border-white/[.06] transition-transform duration-500 group-hover:scale-110" />
                   <div className="relative flex items-center justify-between"><span className="font-mono text-sm tracking-widest text-[#A6C6A1]">{number}</span><span className="flex size-11 items-center justify-center rounded-md bg-[#6F9F72]/15 text-[#A6C6A1]"><Icon size={19} strokeWidth={1.7}/></span></div>
@@ -147,17 +145,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="comparativo-demo" className="bg-[#EFEEE8] py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <ContainerScroll titleComponent={<><p className="text-xs font-bold uppercase tracking-[.18em] text-[#315F42]">Veja na prática</p><h2 className="mx-auto mt-4 max-w-3xl font-serif text-3xl font-medium leading-tight tracking-[-.04em] text-[#202923] sm:text-5xl">O cardápio da sua casa apresentado de um jeito novo</h2><p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#687168] sm:text-base">Role para explorar como o cliente encontra os pratos e conhece cada detalhe antes de pedir.</p></>}>
-            <div className="grid h-full grid-cols-1 overflow-y-auto md:grid-cols-[.9fr_1.1fr]">
-              <div className="flex min-h-[280px] items-center justify-center bg-[#E8E3D6] p-4 sm:p-8"><Image src="/images/demo-burger.jpg" alt="Hambúrguer artesanal do cardápio de demonstração" width={900} height={900} className="max-h-full w-full rounded-xl object-cover shadow-lg" priority /></div>
-              <div className="flex flex-col justify-center p-6 sm:p-10"><p className="text-[10px] font-bold uppercase tracking-[.17em] text-[#315F42]">Hambúrgueres · Da casa</p><h3 className="mt-4 font-serif text-3xl font-medium text-[#202923] sm:text-4xl">Hambúrguer artesanal</h3><p className="mt-4 max-w-lg text-sm leading-6 text-[#687168]">Pão com gergelim, carne bovina, queijo cheddar, tomate e alface. O cliente pode conferir a descrição e explorar o modelo 3D no próprio celular.</p><div className="mt-7 flex items-center justify-between border-t border-[#234B39]/10 pt-5"><span className="text-sm text-[#687168]">Preço de demonstração</span><strong className="text-lg text-[#234B39]">R$ 34,90</strong></div><Link href="/menu/demo" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#315F42] px-5 text-sm font-bold text-white transition hover:bg-[#234B39]">Abrir demonstração <ArrowRight size={16}/></Link></div>
-            </div>
-          </ContainerScroll>
-        </div>
-      </section>
-
       <section aria-label="Recursos da MesaViva" className="bg-[#F0EFEB] py-10 sm:py-14">
         <div className="mx-auto grid max-w-7xl gap-3 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
           {[
@@ -165,7 +152,7 @@ export default function Home() {
             { icon: ScanLine, value: "Pratos em 3D", detail: "direto no navegador" },
             { icon: Smartphone, value: "Sem aplicativo", detail: "o cliente abre pelo link" },
             { icon: Camera, value: "Realidade aumentada", detail: "em aparelhos compatíveis" },
-          ].map(({ icon: Icon, value, detail }, index) => <RevealOnScroll key={value} delay={index * 90}>
+          ].map(({ icon: Icon, value, detail }, index) => <RevealOnScroll key={value} delay={index * 120}>
             <article className="flex min-h-[116px] items-center gap-4 rounded-xl border border-[#234B39]/[.08] bg-white px-5 py-5 shadow-[0_12px_36px_-32px_rgba(32,41,35,.32)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_38px_-28px_rgba(32,41,35,.32)]">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF3E9] text-[#315F42]"><Icon size={20}/></span>
               <div><h2 className="font-semibold tracking-tight text-[#234B39]">{value}</h2><p className="mt-1 text-sm text-[#687168]">{detail}</p></div>
@@ -179,7 +166,7 @@ export default function Home() {
           <RevealOnScroll><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#A6C6A1]">Investimento</p><h2 className="mt-4 font-serif text-3xl font-medium leading-tight tracking-[-.04em] sm:text-4xl">Planos para diferentes momentos do restaurante</h2><p className="mt-4 text-base leading-7 text-white/65">Escolha um ponto de partida e conheça o formato que combina com a sua operação.</p></div></RevealOnScroll>
           <SpotlightGrid className="mt-10">
             {plans.map((plan) => (
-              <RevealOnScroll key={plan.name} delay={plans.indexOf(plan) * 110} className="h-full"><SpotlightCard className={plan.featured ? "border-[#6F9F72]/70 bg-[#202522] shadow-[0_20px_70px_-34px_rgba(111,159,114,.45)]" : ""}>
+              <RevealOnScroll key={plan.name} delay={plans.indexOf(plan) * 120} className="h-full"><SpotlightCard className={plan.featured ? "border-[#6F9F72]/70 bg-[#202522] shadow-[0_20px_70px_-34px_rgba(111,159,114,.45)]" : ""}>
                 <div className="flex h-full flex-col p-6 sm:p-7">
                   {plan.featured && <span className="mb-5 inline-flex w-fit rounded-full bg-[#6F9F72] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#182B20]">Mais escolhido</span>}
                   <p className="text-xs font-semibold uppercase tracking-[.13em] text-white/55">{plan.audience}</p>

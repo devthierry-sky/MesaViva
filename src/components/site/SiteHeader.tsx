@@ -5,7 +5,7 @@ import { Brand } from "@/src/components/brand/Brand";
 const links = [
   ["#beneficios", "Benefícios"],
   ["#como-funciona", "Como funciona"],
-  ["#comparativo-demo", "Demonstração"],
+  ["/menu/demo", "Demonstração"],
   ["#planos", "Planos"],
 ] as const;
 

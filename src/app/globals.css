@@ -50,19 +50,19 @@ html {
   animation: mesa-marquee 38s linear infinite;
 }
 
-[data-reveal="hidden"] {
+.reveal-on-scroll[data-reveal="hidden"] {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 650ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms), transform 650ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms);
+  transform: translateY(20px);
 }
 
-[data-reveal="visible"] {
+.reveal-on-scroll[data-reveal="visible"] {
   opacity: 1;
   transform: translateY(0);
+  transition: opacity 850ms cubic-bezier(.22,1,.36,1) var(--reveal-delay, 0ms), transform 850ms cubic-bezier(.22,1,.36,1) var(--reveal-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  [data-reveal="hidden"], [data-reveal="visible"] { opacity: 1; transform: none; transition: none; }
+  .reveal-on-scroll[data-reveal="hidden"], .reveal-on-scroll[data-reveal="visible"] { opacity: 1; transform: none; transition: none; }
   .marquee-track { animation: none; }
 }

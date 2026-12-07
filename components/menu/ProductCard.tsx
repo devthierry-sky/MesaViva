@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { FoodViewer } from "@/components/ar/FoodViewer";
 import { formatPrice } from "@/src/lib/demo-menu";
