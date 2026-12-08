@@ -1,11 +1,13 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
 
 // Layout and page components share this request-scoped result instead of
 // repeating the same cookie/session and membership queries.
 export const getDashboardContext = cache(async () => {
+  await io();
   const supabase = await createClient();
   const { data: authData, error: authError } = await supabase.auth.getClaims();
   const claims = authData?.claims;

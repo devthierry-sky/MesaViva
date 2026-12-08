@@ -66,3 +66,122 @@ html {
   .reveal-on-scroll[data-reveal="hidden"], .reveal-on-scroll[data-reveal="visible"] { opacity: 1; transform: none; transition: none; }
   .marquee-track { animation: none; }
 }
+
+@keyframes dashboard-page-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashboard-feedback-enter {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-page-transition {
+  animation: dashboard-page-enter 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-shell {
+    grid-template-columns: 76px minmax(0, 1fr);
+    transition: grid-template-columns 300ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .dashboard-shell:has(> aside:focus-within) {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+
+  .dashboard-shell:has(> aside:focus-within) [data-sidebar-label] {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 150ms;
+  }
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .dashboard-shell:has(> aside:hover) {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+
+  .dashboard-shell:has(> aside:hover) [data-sidebar-label] {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 150ms;
+  }
+}
+
+.dashboard-shell :is(a, button, summary) {
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+
+.dashboard-shell aside nav a {
+  transition-duration: 300ms;
+}
+
+.dashboard-shell :is(a, button, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.dashboard-shell details[open] > summary {
+  color: #234b39;
+}
+
+.dashboard-shell article {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms cubic-bezier(.22, 1, .36, 1), border-color 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.dashboard-shell :is(a, button):active {
+  transform: translateY(1px);
+}
+
+.dashboard-shell :is(a, button):active svg {
+  transform: scale(.96);
+}
+
+.dashboard-shell svg {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.dashboard-shell :is([role="alert"], [role="status"]) {
+  animation: dashboard-feedback-enter 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.dashboard-shell details[open] > form {
+  animation: dashboard-feedback-enter 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@media (hover: hover) {
+  .dashboard-shell article:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page-transition,
+  .dashboard-shell :is([role="alert"], [role="status"]),
+  .dashboard-shell details[open] > form {
+    animation: none;
+  }
+
+  .dashboard-shell,
+  .dashboard-shell > button,
+  .dashboard-shell aside,
+  .dashboard-shell aside * {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+
+  .dashboard-shell :is(a, button, summary),
+  .dashboard-shell article,
+  .dashboard-shell svg {
+    transition-duration: 0ms;
+  }
+
+  .dashboard-shell :is(a, button):active,
+  .dashboard-shell article:hover,
+  .dashboard-shell :is(a, button):active svg {
+    transform: none;
+  }
+}

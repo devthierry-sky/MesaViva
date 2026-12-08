@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight, CircleHelp, Plus, QrCode, ShoppingBag, Store, Utensils, ScanLine } from "lucide-react";
+import { ArrowUpRight, CircleHelp, Eye, Plus, QrCode, ShoppingBag, Store, Utensils, ScanLine } from "lucide-react";
 import { isSupabaseConfigured } from "@/src/lib/supabase/env";
 import { getDashboardContext } from "@/src/lib/dashboard/context";
 import { Brand } from "@/src/components/brand/Brand";
@@ -71,7 +71,18 @@ async function AuthenticatedDashboard({ period }: { period: 7 | 30 | 90 }) {
     <section id="visao-geral" className="w-full px-5 py-9 sm:px-8 sm:py-10 lg:px-10 xl:px-12">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#3D7856]">Painel do restaurante</p><h1 className="mt-3 font-serif text-4xl font-medium tracking-[-.04em] sm:text-5xl">Visão geral</h1><p className="mt-3 text-sm text-[#667168]">Acompanhe a apresentação e o cardápio da sua casa.</p></div>
-        <div className="flex flex-wrap items-center gap-2.5"><DashboardPeriodFilter value={period}/>{restaurants[0]?.restaurants && <Link href={`/menu/${restaurants[0].restaurants.slug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#315F42] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#234B39]"><Utensils size={15}/>Abrir Cardápio do Restaurante<ArrowUpRight size={14}/></Link>}</div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DashboardPeriodFilter value={period} />
+          {restaurants[0]?.restaurants && (restaurants[0].restaurants.is_published ? (
+            <Link href={`/menu/${restaurants[0].restaurants.slug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#315F42] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#234B39] active:scale-[.99]">
+              <Eye size={15} />Visualizar como cliente<ArrowUpRight size={14} />
+            </Link>
+          ) : (
+            <Link href={`/dashboard/restaurant/${restaurants[0].restaurants.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#234B39]/15 bg-white px-4 text-xs font-bold text-[#315F42] transition hover:bg-[#F4F6F2]">
+              <Eye size={15} />Publique para visualizar
+            </Link>
+          ))}
+        </div>
       </div>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{[

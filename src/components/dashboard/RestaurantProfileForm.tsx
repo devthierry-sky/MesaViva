@@ -12,7 +12,7 @@ export function RestaurantProfileForm({ restaurant }: {
   const [state, formAction, pending] = useActionState(updateRestaurantAction, {});
 
   return (
-    <form id="configuracoes" action={formAction} encType="multipart/form-data" className="grid gap-5">
+    <form id="configuracoes" action={formAction} className="grid gap-5">
       <input type="hidden" name="restaurantId" value={restaurant.id} />
       <RestaurantLogoPicker restaurantId={restaurant.id} restaurantName={restaurant.name} logoUrl={restaurant.logoUrl ?? null} />
       <label className="block text-sm font-semibold text-[#38443B]">
