@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft, ArrowUpRight, UtensilsCrossed } from "lucide-react";
 import { ProductCard } from "@/components/menu/ProductCard";
 import { Brand } from "@/src/components/brand/Brand";
@@ -79,11 +80,38 @@ async function getPublishedMenu(slug: string): Promise<DatabaseMenu | null> {
   };
 }
 
-export async function generateMetadata({ params }: MenuPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: MenuPageProps): Promise<Metadata> {
   const { restaurantSlug } = await params;
-  const menu = await getPublishedMenu(restaurantSlug);
-  if (!menu) return {};
-  return { title: `${menu.name} | MesaViva 3D`, description: menu.tagline };
+
+  if (restaurantSlug === demoMenu.slug) {
+    return {
+      title: `${demoMenu.name} | MesaViva 3D`,
+      description: demoMenu.tagline,
+    };
+  }
+
+  if (!isSupabaseConfigured()) return {};
+
+  await connection();
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("restaurants")
+    .select("name,description")
+    .eq("slug", restaurantSlug)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error || !data) return {};
+
+  return {
+    title: `${data.name} | MesaViva 3D`,
+    description:
+      data.description || "Confira os pratos e as opções da casa.",
+  };
 }
 
 export default function PublicMenuPage({ params, searchParams }: MenuPageProps) {
@@ -91,6 +119,7 @@ export default function PublicMenuPage({ params, searchParams }: MenuPageProps) 
 }
 
 async function PublicMenuContent({ params, searchParams }: MenuPageProps) {
+  await connection();
   const [{ restaurantSlug }, query] = await Promise.all([params, searchParams]);
   const menu = await getPublishedMenu(restaurantSlug);
   if (!menu) notFound();

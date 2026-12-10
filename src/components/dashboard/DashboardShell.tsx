@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Armchair, ClipboardList, LayoutDashboard, LogOut, Menu, Store, UtensilsCrossed, X, Box, QrCode } from "lucide-react";
@@ -25,6 +25,8 @@ export function DashboardShell({
   tableCount: number | null;
   restaurantIds: string[];
 }) {
+  const sidebarRef = useRef<HTMLElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileViewport, setMobileViewport] = useState(false);
   const [activeView, setActiveView] = useState("Visão geral");
@@ -65,7 +67,13 @@ export function DashboardShell({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        if (sidebarRef.current?.contains(document.activeElement)) {
+          mobileTriggerRef.current?.focus();
+        }
+
+        setMobileOpen(false);
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
 
@@ -75,7 +83,13 @@ export function DashboardShell({
     };
   }, [mobileOpen]);
 
-  const closeMobile = () => setMobileOpen(false);
+    const closeMobile = () => {
+       if (sidebarRef.current?.contains(document.activeElement)) {
+         mobileTriggerRef.current?.focus();
+      }
+
+      setMobileOpen(false);
+    };
 
   return (
     <div className="dashboard-shell min-h-screen lg:grid lg:grid-cols-[76px_minmax(0,1fr)]">
@@ -90,6 +104,7 @@ export function DashboardShell({
       />
 
       <aside
+        ref={sidebarRef}
         aria-label="Painel do restaurante"
         aria-hidden={mobileDrawerClosed || undefined}
         inert={mobileDrawerClosed}
@@ -112,12 +127,13 @@ export function DashboardShell({
           <nav aria-label="Navegação do painel" className="mt-7 grid gap-2">
             {[
               { href: "/dashboard#visao-geral", label: "Visão geral", icon: LayoutDashboard },
-              { href: restaurantHref, label: "Meu restaurante", icon: Store },
+              { href: ordersHref, label: "Pedidos", icon: ClipboardList },
+
               { href: menuHref, label: "Cardápio", icon: UtensilsCrossed },
               ...(restaurant ? [
                 { href: `${menuHref}#produtos3d`, label: "Pratos 3D", icon: Box },
               ] : []),
-              { href: ordersHref, label: "Pedidos", icon: ClipboardList },
+              { href: restaurantHref, label: "Meu restaurante", icon: Store },
             ].map(({ href, label, icon: Icon }) => (
               <Link
                 key={label}
@@ -148,7 +164,7 @@ export function DashboardShell({
 
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="flex min-h-[68px] items-center justify-between gap-3 border-b border-[#234B39]/10 bg-white/85 px-5 backdrop-blur sm:px-8">
-          <button type="button" aria-label={mobileOpen ? "Fechar navegação" : "Abrir navegação"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)} className="flex size-10 shrink-0 items-center justify-center rounded-md text-[#234B39] transition hover:bg-[#EAF1E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315F42] lg:hidden">{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button ref={mobileTriggerRef} type="button" aria-label={mobileOpen ? "Fechar navegação" : "Abrir navegação"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)} className="flex size-10 shrink-0 items-center justify-center rounded-md text-[#234B39] transition hover:bg-[#EAF1E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315F42] lg:hidden">{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
             {restaurant && <span className={`hidden items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold sm:inline-flex ${restaurant.isPublished ? "bg-[#EAF3E9] text-[#315A3C]" : "bg-[#F1F3EF] text-[#667168]"}`}><span className={`size-2 rounded-full ${restaurant.isPublished ? "bg-[#6F9F72]" : "bg-[#A8AEA8]"}`} />{restaurant.isPublished ? "Cardápio online" : "Em rascunho"}</span>}
             {restaurant && tableCount !== null && <span className="hidden items-center gap-2 text-xs text-[#667168] md:inline-flex"><Armchair size={15} className="text-[#758078]"/>{tableCount} {tableCount === 1 ? "mesa sincronizada" : "mesas sincronizadas"}</span>}

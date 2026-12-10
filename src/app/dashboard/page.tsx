@@ -16,12 +16,69 @@ function getPeriodStart(period: number) {
   return new Date(Date.now() - period * 24 * 60 * 60 * 1000).toISOString();
 }
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
-  const rawPeriod = Number((await searchParams).period);
-  const period = rawPeriod === 7 || rawPeriod === 90 ? rawPeriod : 30;
-  if (!isSupabaseConfigured()) return <main className="flex min-h-screen flex-col bg-[#F4F6F2] text-[#202923]"><header className="border-b border-[#234B39]/10 bg-white"><div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8"><Brand compact /><span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#EAF1E8] px-3 py-1.5 text-xs font-semibold text-[#315F42]"><CircleHelp size={14} /> Configuração necessária</span></div></header><section className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-20 text-center"><h1 className="font-serif text-4xl">Conecte o banco do projeto</h1><p className="mt-4 text-[#667168]">Configure as credenciais do Supabase no arquivo <code>.env.local</code> e reinicie o servidor.</p><Link href="/" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#234B39]/15 px-4 text-sm font-semibold">Voltar à apresentação <ArrowUpRight size={15} /></Link></section></main>;
 
-  return <main className="min-h-full bg-[#F4F6F2] text-[#202923]"><Suspense fallback={null}><AuthenticatedDashboard period={period} /></Suspense></main>;
+export default function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
+  if (!isSupabaseConfigured()) {
+    return (
+      <main className="flex min-h-screen flex-col bg-[#F4F6F2] text-[#202923]">
+        <header className="border-b border-[#234B39]/10 bg-white">
+          <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+            <Brand compact />
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#EAF1E8] px-3 py-1.5 text-xs font-semibold text-[#315F42]">
+              <CircleHelp size={14} /> Configuração necessária
+            </span>
+          </div>
+        </header>
+
+        <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-20 text-center">
+          <h1 className="font-serif text-4xl">Conecte o banco do projeto</h1>
+          <p className="mt-4 text-[#667168]">
+            Configure as credenciais do Supabase no arquivo{" "}
+            <code>.env.local</code> e reinicie o servidor.
+          </p>
+          <Link
+            href="/"
+            className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#234B39]/15 px-4 text-sm font-semibold"
+          >
+            Voltar à apresentação <ArrowUpRight size={15} />
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-full bg-[#F4F6F2] text-[#202923]">
+      <Suspense
+        fallback={
+          <div
+            className="min-h-[60vh] animate-pulse"
+            aria-label="Carregando painel"
+          />
+        }
+      >
+        <DashboardContent searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
+  const rawPeriod = Number((await searchParams).period);
+
+  const period: 7 | 30 | 90 =
+    rawPeriod === 7 || rawPeriod === 90 ? rawPeriod : 30;
+
+  return <AuthenticatedDashboard period={period} />;
 }
 
 async function AuthenticatedDashboard({ period }: { period: 7 | 30 | 90 }) {
